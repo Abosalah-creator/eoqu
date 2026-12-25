@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سوق الدفعة</title>
+<meta name="claude:search" content="نموذج سوق للأدوات المستعملة لطلاب الجامعة. تقدر تبحث وتصنف وتطلب أي حاجة أو تعرض حاجتك للبيع عن طريق صاحب الموقع على واتساب.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14302e;--mute:#52706c;--brand:#0f5c55;--on:#fff;--tag:#ffd84d;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1f1e;--card:#18302e;--ink:#e8f2ef;--mute:#9dbbb5;--brand:#6fd0c2;--on:#08211e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1f1e;--card:#18302e;--ink:#e8f2ef;--mute:#9dbbb5;--brand:#6fd0c2;--on:#08211e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,sans-serif}
+main{max-width:960px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:400 2.6rem Lalezar,sans-serif;margin:0;color:var(--brand)}
+h2,h3{margin:0}
+p{margin:4px 0;color:var(--mute)}
+button,input,select,textarea,.btn{font:inherit;border-radius:8px;padding:9px 14px}
+input,select,textarea{border:1px solid var(--mute);background:var(--card);color:var(--ink);width:100%}
+button,.btn{border:0;background:var(--brand);color:var(--on);font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.tools{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:16px 0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+article{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.price{background:var(--tag);color:#14302e;font:400 1.4rem Lalezar,sans-serif;padding:0 14px 0 22px;clip-path:polygon(0 50%,12px 0,100% 0,100% 100%,12px 100%)}
+article .btn,article button{margin-top:auto}
+dialog{background:var(--bg);color:var(--ink);border:0;border-radius:14px;width:min(420px,92vw)}
+dialog::backdrop{background:#0008}
+dialog label{display:block;margin-bottom:8px}
+#err{color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>سوق الدفعة</h1><p>اللي خلصت منه، غيرك لسه محتاجه.</p></div>
+  <button id="add">عاوز تبيع حاجة؟</button>
+</header>
+<div class="tools">
+  <input id="q" placeholder="دوّر على كتاب، آلة حاسبة…" aria-label="بحث">
+  <select id="cat" aria-label="التصنيف"><option value="">كل التصنيفات</option></select>
+</div>
+<div id="list"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cats=['كتب وملازم','أدوات هندسية','أدوات طبية','إلكترونيات','سكن وأثاث','أخرى'];
+cats.forEach(c=>$('cat').add(new Option(c)));
+// رقم واتساب صاحب الموقع
+const OWNER='01010212568',OWNER2='01003608017';
+function contact(text){
+  if(!OWNER){alertBox.textContent='رقم التواصل لسه ما اتضافش.';return}
+  const a=document.createElement('a');
+  a.className='btn';a.target='_blank';a.rel='noopener noreferrer';a.textContent='افتح واتساب';
+  a.href='https://api.whatsapp.com/send?phone=2'+OWNER+'&text='+encodeURIComponent(text);
+  const n=document.createElement('p');
+  const b=a.cloneNode();
+  b.href=a.href.replace('2'+OWNER,'2'+OWNER2);
+  a.textContent='واتساب '+OWNER;b.textContent='واتساب '+OWNER2;
+  b.style.marginInlineStart='8px';
+  n.textContent='لو واتساب مافتحش، ابعت على '+OWNER+' أو '+OWNER2+' الرسالة دي: '+text;
+  n.style.userSelect='text';
+  alertBox.replaceChildren(n,a,b);
+  alertBox.scrollIntoView({block:'center'});
+}
+const alertBox=document.createElement('div');alertBox.setAttribute('role','status');
+document.querySelector('header').after(alertBox);
+const demo=[
+ ['آلة حاسبة علمية',250,1,'هندسة','استعمال ترم واحد'],
+ ['بالطو معمل مقاس L',120,2,'صيدلة','نضيف جدًا'],
+ ['مسطرة T ولوحة رسم',300,1,'فنون جميلة','فيها خدوش بسيطة'],
+ ['كتاب تفاضل وتكامل',80,0,'علوم','عليه ملاحظات بالقلم الرصاص'],
+ ['سماعة طبيب',450,2,'طب','شغالة كويس'],
+ ['مكتب مذاكرة صغير',500,4,'تجارة','الاستلام من السكن']
+].map(([name,price,c,college,desc])=>({name,price,cat:cats[c],college,desc,demo:true}));
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+  const q=$('q').value.trim(),c=$('cat').value;
+  const items=demo.filter(i=>(!c||i.cat===c)&&(i.name+i.desc+i.college).includes(q));
+  $('list').replaceChildren(...items.map(i=>{
+    const a=document.createElement('article');
+    a.append(el('span',i.price+' ج.م','price'),el('h3',i.name),el('p',i.cat+(i.college?'، كلية '+i.college:'')),el('p',i.desc));
+    const w=el('button','اطلبها');
+    w.onclick=()=>contact('عاوز أطلب: '+i.name+' ('+i.price+' ج.م)');
+    a.append(el('p','إعلان تجريبي'),w);
+    return a;
+  }));
+  if(!items.length)$('list').append(el('p','مفيش نتائج. جرّب كلمة تانية.'));
+}
+$('q').oninput=$('cat').onchange=render;
+$('add').onclick=()=>contact('عاوز أعرض حاجة للبيع. الاسم والسعر والحالة: ');
+render();
+</script>
+</body>
+</html>
